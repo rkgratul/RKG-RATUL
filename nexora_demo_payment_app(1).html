@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f5f7">
+<title>NEXORA — Demo Payments</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#171717;--muted:#777;--line:#e7e7e9;--soft:#f0f0f2;--shadow:0 12px 40px rgba(0,0,0,.055)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;letter-spacing:-.02em}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.app{max-width:480px;min-height:100vh;margin:auto;padding:22px 18px 100px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 24px}.brand{font-weight:750;letter-spacing:.16em;font-size:15px}.tag{font-size:10px;letter-spacing:.12em;color:#777;background:#e9e9eb;padding:7px 10px;border-radius:20px}
+h1{font-size:32px;line-height:1.08;letter-spacing:-.055em;margin:10px 0 8px}h2{font-size:21px;letter-spacing:-.04em;margin:0 0 16px}p{color:var(--muted);line-height:1.5;margin:0}
+.card{background:var(--card);border:1px solid rgba(0,0,0,.035);border-radius:24px;padding:20px;box-shadow:var(--shadow);margin:16px 0}
+.balance{background:#171717;color:white;padding:24px;border-radius:26px;margin:24px 0 18px}.balance p{color:#aaa;font-size:12px}.amount{font-size:36px;font-weight:650;letter-spacing:-.06em;margin:9px 0}.tiny{font-size:11px;color:#aaa}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.action{background:white;border:1px solid var(--line);border-radius:20px;padding:18px 8px;text-align:center;box-shadow:0 5px 18px rgba(0,0,0,.025)}.action .ico{width:44px;height:44px;margin:0 auto 10px;border-radius:15px;background:#f0f0f2;display:grid;place-items:center;font-size:20px}.action span{font-size:12px;font-weight:650}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:25px 2px 10px}.sectionhead small{color:#888}
+.account{display:flex;align-items:center;justify-content:space-between;padding:14px 2px;border-bottom:1px solid var(--line)}.account:last-child{border:0}.left{display:flex;align-items:center;gap:12px}.dot{width:10px;height:10px;border-radius:50%;background:#222}.account small{display:block;color:#999;margin-top:3px}.status{font-size:11px;color:#777}
+.primary{width:100%;padding:16px;border-radius:15px;background:#171717;color:white;font-weight:650;margin-top:12px}.secondary{width:100%;padding:15px;border-radius:15px;background:#f0f0f2;color:#222;font-weight:650;margin-top:10px}.field{margin:14px 0}.field label{display:block;font-size:12px;color:#777;margin:0 0 8px}.field input,.field select{width:100%;border:1px solid var(--line);background:#fafafa;border-radius:13px;padding:15px;outline:none}.field input:focus{border-color:#888}
+.view{display:none}.view.active{display:block}.back{background:none;padding:8px 0 18px;color:#777}.qrwrap{background:white;border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;justify-content:center;margin:18px auto;min-height:210px;align-items:center}.hint{font-size:12px;text-align:center;color:#888;margin-top:10px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:flex;justify-content:space-around;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:12px 10px calc(12px + env(safe-area-inset-bottom));z-index:5}.nav button{background:none;color:#888;font-size:11px;display:grid;gap:4px;justify-items:center}.nav button b{font-size:19px;font-weight:400}.nav button.active{color:#111}
+.tx{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}.tx:last-child{border:0}.positive{font-weight:650}
+.notice{background:#f0f0f2;padding:13px;border-radius:14px;font-size:11px;color:#666;line-height:1.5;margin-top:15px}
+#reader{width:100%;overflow:hidden;border-radius:16px}#reader video{border-radius:16px}
+.hidden{display:none!important}.center{text-align:center}.success{font-size:42px;margin:12px}.muted{color:#888;font-size:12px}
+@media(min-width:500px){body{padding:18px 0}.app{background:var(--bg)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand">NEXORA</div><div class="tag">SCIENCE PROJECT · DEMO</div></header>
+
+<section id="home" class="view active">
+  <p>Welcome back</p><h1>Payments,<br>made simple.</h1>
+  <div class="balance"><p>DEMO AVAILABLE BALANCE</p><div class="amount" id="balance">৳ 25,000.00</div><div class="tiny">Illustrative balance · Not real money</div></div>
+  <div class="actions">
+    <button class="action" onclick="openView('send')"><div class="ico">↗</div><span>Send</span></button>
+    <button class="action" onclick="openView('receive')"><div class="ico">▦</div><span>Receive</span></button>
+    <button class="action" onclick="openView('scan')"><div class="ico">⌗</div><span>Scan QR</span></button>
+  </div>
+  <div class="sectionhead"><h2>Linked accounts</h2><small>Demo only</small></div>
+  <div class="card" style="padding:8px 18px">
+    <div class="account"><div class="left"><i class="dot"></i><div><b>bKash</b><small>•••• •••• 1234</small></div></div><span class="status">Simulated</span></div>
+    <div class="account"><div class="left"><i class="dot"></i><div><b>Nagad</b><small>•••• •••• 5678</small></div></div><span class="status">Simulated</span></div>
+    <div class="account"><div class="left"><i class="dot"></i><div><b>Rocket</b><small>•••• •••• 9012</small></div></div><span class="status">Simulated</span></div>
+    <div class="account"><div class="left"><i class="dot"></i><div><b>Bank account</b><small>Demo account •••• 2468</small></div></div><span class="status">Simulated</span></div>
+  </div>
+  <div class="notice">This is a visual science-project prototype. It does not connect to bKash, Nagad, Rocket or banks, and cannot move real money. Never enter a real account PIN or password.</div>
+</section>
+
+<section id="send" class="view">
+  <button class="back" onclick="openView('home')">← Back</button><p>Transfer demo funds</p><h1>Send money.</h1>
+  <div class="card">
+    <div class="field"><label>Recipient's payment ID / mobile</label><input id="recipient" placeholder="e.g. 01700000000"></div>
+    <div class="field"><label>Recipient provider</label><select id="provider"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option><option>Upay</option></select></div>
+    <div class="field"><label>Amount (BDT)</label><input id="sendAmount" type="number" min="1" placeholder="0.00"></div>
+    <button class="primary" onclick="sendPayment()">Review demo payment</button>
+    <button class="secondary" onclick="openView('scan')">▦ Scan recipient QR</button>
+  </div>
+</section>
+
+<section id="receive" class="view">
+  <button class="back" onclick="openView('home')">← Back</button><p>Request a payment</p><h1>Receive money.</h1>
+  <div class="card">
+    <div class="field"><label>Your display name</label><input id="receiveName" placeholder="e.g. Alex"></div>
+    <div class="field"><label>Amount (BDT) · optional</label><input id="receiveAmount" type="number" min="0" placeholder="Any amount"></div>
+    <div class="field"><label>Receive to</label><select id="receiveProvider"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option><option>Upay</option></select></div>
+    <button class="primary" onclick="makeQR()">Generate my QR</button>
+    <div id="qrArea" class="hidden"><div class="qrwrap"><div id="qrcode"></div></div><div class="center"><b id="qrLabel"></b><p class="hint">Let the sender scan this demo QR</p></div><button class="secondary" onclick="downloadQR()">Save QR image</button></div>
+  </div>
+</section>
+
+<section id="scan" class="view">
+  <button class="back" onclick="openView('home')">← Back</button><p>Use your phone camera</p><h1>Scan QR.</h1>
+  <div class="card"><div id="reader"></div><p class="hint">Camera access requires HTTPS and your permission.</p><button class="primary" id="startScan" onclick="startScanner()">Start camera scanner</button><button class="secondary" onclick="stopScanner()">Stop scanner</button><div id="scanResult" class="notice hidden"></div></div>
+</section>
+
+<section id="history" class="view">
+  <button class="back" onclick="openView('home')">← Back</button><p>Your activity</p><h1>Transactions.</h1>
+  <div class="card" id="historyList"><p class="muted">No demo transactions yet.</p></div>
+</section>
+
+<section id="profile" class="view">
+  <button class="back" onclick="openView('home')">← Back</button><p>Account settings</p><h1>Your profile.</h1>
+  <div class="card"><div class="field"><label>Demo user name</label><input id="profileName" value="Nexora User"></div><div class="field"><label>Demo account PIN (not a real PIN)</label><input value="••••" disabled></div><button class="primary" onclick="alert('Profile saved on this device (demo).')">Save profile</button><div class="notice">No real financial account is linked. Do not use actual financial credentials in this project.</div></div>
+</section>
+
+<section id="login" class="view">
+  <p>Welcome to NEXORA</p><h1>Simple. Secure.<br>Demo payments.</h1>
+  <div class="card"><div class="field"><label>Your name</label><input id="loginName" placeholder="Enter your name"></div><div class="field"><label>Create a demo PIN</label><input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="4 digits"></div><button class="primary" onclick="register()">Continue</button><p class="hint">Demo registration only. No email or SMS is sent.</p></div>
+</section>
+</div>
+<nav class="nav" id="nav">
+<button class="active" onclick="navTo('home',this)"><b>⌂</b>Home</button>
+<button onclick="navTo('history',this)"><b>◷</b>Activity</button>
+<button onclick="navTo('receive',this)"><b>▦</b>Receive</button>
+<button onclick="navTo('profile',this)"><b>○</b>Profile</button>
+</nav>
+<script>
+let balance=25000, transactions=[], scanner=null, lastQR='';
+const $=id=>document.getElementById(id);
+function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active');$('nav').style.display=id==='login'?'none':'flex';if(id!=='scan'&&scanner)stopScanner();}
+function navTo(id,el){openView(id);document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));el.classList.add('active');if(id==='history')renderHistory();}
+function register(){let n=$('loginName').value.trim(),p=$('loginPin').value.trim();if(!n||!/^\d{4}$/.test(p)){alert('Enter your name and a 4-digit demo PIN.');return;}localStorage.setItem('nexoraDemoUser',n);openView('home');$('profileName').value=n;}
+function sendPayment(){let to=$('recipient').value.trim(),amt=Number($('sendAmount').value),provider=$('provider').value;if(!to||!Number.isFinite(amt)||amt<=0){alert('Enter a recipient and a valid amount.');return;}if(amt>balance){alert('Insufficient demo balance.');return;}if(!confirm(`Send ৳${amt.toFixed(2)} to ${to} (${provider})?\\n\\nThis is a simulated transaction only.`))return;balance-=amt;$('balance').textContent='৳ '+balance.toLocaleString('en-BD',{minimumFractionDigits:2});transactions.unshift({type:'Sent',name:to,provider,amount:amt,id:'NX'+Date.now().toString().slice(-9),date:new Date().toLocaleString()});$('recipient').value='';$('sendAmount').value='';alert('Demo payment successful. No real money was transferred.');openView('home');}
+function makeQR(){let name=$('receiveName').value.trim()||localStorage.getItem('nexoraDemoUser')||'Nexora User',amt=Number($('receiveAmount').value)||0,provider=$('receiveProvider').value;let payload={app:'NEXORA_DEMO',name,amount:amt,provider,token:'NX'+Math.random().toString(36).slice(2,10).toUpperCase()};lastQR=JSON.stringify(payload);$('qrcode').innerHTML='';new QRCode($('qrcode'),{text:lastQR,width:180,height:180,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});$('qrLabel').textContent=amt?`${provider} · ৳${amt.toFixed(2)}`:`Receive via ${provider}`;$('qrArea').classList.remove('hidden');}
+function downloadQR(){let img=$('qrcode').querySelector('img'),canvas=$('qrcode').querySelector('canvas'),url=img?.src||canvas?.toDataURL();if(!url)return;let a=document.createElement('a');a.href=url;a.download='nexora-demo-qr.png';a.click();}
+async function startScanner(){if(!window.Html5Qrcode){alert('Scanner library did not load. Check your internet connection.');return;}try{scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},decoded=>{stopScanner();handleQR(decoded);},()=>{});$('startScan').textContent='Camera is active';}catch(e){alert('Could not start camera. Allow camera permission and open this site using HTTPS.');}}
+async function stopScanner(){if(scanner){try{if(scanner.isScanning)await scanner.stop();await scanner.clear();}catch(e){}scanner=null;}$('startScan').textContent='Start camera scanner';}
+function handleQR(raw){$('scanResult').classList.remove('hidden');try{let d=JSON.parse(raw);if(d.app!=='NEXORA_DEMO')throw 0;$('scanResult').textContent=`NEXORA demo QR found: ${d.name} · ${d.provider} · ${d.amount?('৳'+d.amount):'Amount not specified'}. Go to Send to enter the amount and recipient.`;$('recipient').value=d.name;$('provider').value=['bKash','Nagad','Rocket','Bank','Upay'].includes(d.provider)?d.provider:'bKash';if(d.amount)$('sendAmount').value=d.amount;openView('send');}catch(e){$('scanResult').textContent='This QR is not a valid NEXORA demo payment QR.';}}
+function renderHistory(){let el=$('historyList');if(!transactions.length){el.innerHTML='<p class="muted">No demo transactions yet.</p>';return;}el.innerHTML=transactions.map(t=>`<div class="tx"><div><b>${t.type} · ${escapeHTML(t.name)}</b><div class="muted">${escapeHTML(t.provider)} · ${t.date}</div><div class="muted">${t.id}</div></div><div class="positive">৳${t.amount.toFixed(2)}</div></div>`).join('');}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+(function init(){let u=localStorage.getItem('nexoraDemoUser');if(u){$('profileName').value=u;}else{openView('login');}})();
+</script>
+</body></html>
